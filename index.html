@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CineNoche — Tu Cine en la Ciudad</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rojo: #e63946;
+      --dorado: #f4c542;
+      --negro: #0a0a0a;
+      --gris-oscuro: #141414;
+      --gris-medio: #222;
+      --gris-texto: #aaa;
+      --blanco: #f5f0eb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--negro);
+      color: var(--blanco);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body { cursor: crosshair; }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+      backdrop-filter: blur(4px);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 4px;
+      color: var(--dorado);
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--rojo); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul li a {
+      color: var(--blanco);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover { color: var(--dorado); }
+
+    .nav-btn {
+      background: var(--rojo);
+      color: var(--blanco) !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 2px;
+      transition: background 0.3s !important;
+    }
+
+    .nav-btn:hover { background: #c0202d !important; color: var(--blanco) !important; }
+
+    header.hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 5rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.3) 50%, rgba(10,10,10,0.6) 100%),
+        radial-gradient(ellipse at 60% 40%, #1a0a00 0%, transparent 60%),
+        url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600&q=80') center/cover no-repeat;
+      animation: subtle-zoom 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes subtle-zoom {
+      from { transform: scale(1); }
+      to   { transform: scale(1.06); }
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      position: relative;
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--dorado);
+      border: 1px solid var(--dorado);
+      padding: 0.3rem 1rem;
+      margin-bottom: 1.2rem;
+      width: fit-content;
+    }
+
+    .hero h1 {
+      position: relative;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 2px;
+      color: var(--blanco);
+      animation: fadeUp 1s ease both;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--rojo);
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-sub {
+      position: relative;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gris-texto);
+      max-width: 500px;
+      margin-top: 1rem;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .hero-actions {
+      position: relative;
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      animation: fadeUp 1s 0.5s ease both;
+    }
+
+    .btn-primary, .btn-outline {
+      padding: 0.9rem 2.2rem;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--rojo);
+      color: var(--blanco);
+    }
+
+    .btn-primary:hover { background: #c0202d; transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--blanco);
+      border: 1px solid rgba(245,240,235,0.4);
+    }
+
+    .btn-outline:hover { border-color: var(--blanco); transform: translateY(-2px); }
+
+    .ticker {
+      background: var(--rojo);
+      overflow: hidden;
+      padding: 0.6rem 0;
+      white-space: nowrap;
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 30s linear infinite;
+    }
+
+    .ticker-inner span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      margin-right: 4rem;
+    }
+
+    .ticker-inner span::before {
+      content: '★';
+      margin-right: 1rem;
+      color: var(--dorado);
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    section {
+      padding: 5rem 3rem;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--rojo);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    #cartelera { background: var(--gris-oscuro); }
+
+    .peliculas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .pelicula-card {
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      aspect-ratio: 2/3;
+      background: var(--gris-medio);
+      cursor: pointer;
+      transition: transform 0.4s ease;
+    }
+
+    .pelicula-card:hover { transform: translateY(-8px) scale(1.02); }
+
+    .pelicula-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .pelicula-card:hover img { transform: scale(1.08); }
+
+    .pelicula-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.2rem;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .pelicula-card:hover .pelicula-overlay { opacity: 1; }
+
+    .pelicula-badge {
+      position: absolute;
+      top: 0.8rem;
+      right: 0.8rem;
+      background: var(--rojo);
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      padding: 0.2rem 0.6rem;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .pelicula-overlay h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+    }
+
+    .pelicula-overlay p {
+      font-size: 0.78rem;
+      color: var(--gris-texto);
+      margin-top: 0.3rem;
+    }
+
+    .stars {
+      color: var(--dorado);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .pelicula-nombre {
+      position: absolute;
+      bottom: 0.8rem;
+      left: 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      background: rgba(10,10,10,0.7);
+      padding: 0.2rem 0.5rem;
+    }
+
+    #horarios { background: var(--negro); }
+
+    .horarios-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .horarios-table thead tr {
+      border-bottom: 2px solid var(--rojo);
+    }
+
+    .horarios-table th {
+      text-align: left;
+      padding: 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--dorado);
+    }
+
+    .horarios-table tbody tr {
+      border-bottom: 1px solid var(--gris-medio);
+      transition: background 0.2s;
+    }
+
+    .horarios-table tbody tr:hover { background: var(--gris-medio); }
+
+    .horarios-table td {
+      padding: 1rem;
+      color: var(--gris-texto);
+    }
+
+    .horarios-table td:first-child {
+      color: var(--blanco);
+      font-weight: 500;
+    }
+
+    .hora-pill {
+      display: inline-block;
+      border: 1px solid var(--rojo);
+      color: var(--rojo);
+      padding: 0.2rem 0.7rem;
+      font-size: 0.75rem;
+      margin: 0.15rem;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .hora-pill:hover {
+      background: var(--rojo);
+      color: var(--blanco);
+    }
+
+    #nosotros {
+      background: var(--gris-oscuro);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .nosotros-img-wrap {
+      position: relative;
+    }
+
+    .nosotros-img-wrap img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(30%);
+    }
+
+    .nosotros-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border: 2px solid var(--rojo);
+      z-index: 0;
+    }
+
+    .nosotros-img-wrap img { position: relative; z-index: 1; }
+
+    .nosotros-texto p {
+      color: var(--gris-texto);
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 3rem;
+      margin-top: 2.5rem;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--dorado);
+      line-height: 1;
+    }
+
+    .stat-item span {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gris-texto);
+    }
+
+    #contacto { background: var(--negro); }
+
+    .contacto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .contacto-info p {
+      color: var(--gris-texto);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .info-icon {
+      font-size: 1.3rem;
+      min-width: 1.8rem;
+    }
+
+    .info-item div strong {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--dorado);
+      margin-bottom: 0.2rem;
+    }
+
+    .info-item div span {
+      color: var(--gris-texto);
+      font-size: 0.9rem;
+    }
+
+    .contacto-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .contacto-form input,
+    .contacto-form textarea,
+    .contacto-form select {
+      background: var(--gris-medio);
+      border: 1px solid #333;
+      color: var(--blanco);
+      padding: 0.9rem 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s;
+      width: 100%;
+      border-radius: 2px;
+    }
+
+    .contacto-form input:focus,
+    .contacto-form textarea:focus,
+    .contacto-form select:focus {
+      border-color: var(--rojo);
+    }
+
+    .contacto-form textarea { height: 120px; resize: none; }
+
+    .contacto-form select option { background: var(--gris-oscuro); }
+
+    footer {
+      background: #050505;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      border-top: 1px solid var(--gris-medio);
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 4px;
+      color: var(--dorado);
+      text-decoration: none;
+    }
+
+    .footer-logo span { color: var(--rojo); }
+
+    footer nav ul {
+      display: flex;
+      gap: 2rem;
+      position: static;
+    }
+
+    footer p {
+      font-size: 0.75rem;
+      color: #555;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { display: none; }
+      section { padding: 3rem 1.5rem; }
+      header.hero { padding: 0 1.5rem 3rem; }
+      #nosotros, .contacto-grid { grid-template-columns: 1fr; }
+      .nosotros-img-wrap { order: -1; }
+      footer { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="logo">Cine<span>Noche</span></a>
+    <ul>
+      <li><a href="#cartelera">Cartelera</a></li>
+      <li><a href="#horarios">Horarios</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+      <li><a href="#contacto" class="nav-btn">Reservar</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-tag">Temporada 2026</div>
+    <h1>La Magia<em>Del Cine</em></h1>
+    <p class="hero-sub">Vive la experiencia cinematográfica más inmersiva de la ciudad. Pantallas 4K, sonido Dolby Atmos y la mejor cartelera.</p>
+    <div class="hero-actions">
+      <a href="#cartelera" class="btn-primary">Ver Cartelera</a>
+      <a href="#horarios" class="btn-outline">Ver Horarios</a>
+    </div>
+  </header>
+
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span>Estrenos esta semana</span>
+      <span>Sala VIP disponible</span>
+      <span>Dolby Atmos</span>
+      <span>Pantalla 4K</span>
+      <span>Funciones especiales</span>
+      <span>Cine para toda la familia</span>
+      <span>Estrenos esta semana</span>
+      <span>Sala VIP disponible</span>
+      <span>Dolby Atmos</span>
+      <span>Pantalla 4K</span>
+      <span>Funciones especiales</span>
+      <span>Cine para toda la familia</span>
+    </div>
+  </div>
+
+  <section id="cartelera">
+    <p class="section-label">En pantalla</p>
+    <h2 class="section-title">Cartelera</h2>
+    <div class="peliculas-grid">
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80" alt="Película acción"/>
+        <span class="pelicula-badge">Estreno</span>
+        <span class="pelicula-nombre">Eclipse Total</span>
+        <div class="pelicula-overlay">
+          <h3>Eclipse Total</h3>
+          <p>Acción · Sci-Fi · 2h 18min</p>
+          <div class="stars">★★★★☆</div>
+        </div>
+      </article>
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&q=80" alt="Película drama"/>
+        <span class="pelicula-badge">VIP</span>
+        <span class="pelicula-nombre">El Último Vuelo</span>
+        <div class="pelicula-overlay">
+          <h3>El Último Vuelo</h3>
+          <p>Drama · Thriller · 1h 54min</p>
+          <div class="stars">★★★★★</div>
+        </div>
+      </article>
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&q=80" alt="Película aventura"/>
+        <span class="pelicula-nombre">Más Allá del Horizonte</span>
+        <div class="pelicula-overlay">
+          <h3>Más Allá del Horizonte</h3>
+          <p>Aventura · 2h 05min</p>
+          <div class="stars">★★★★☆</div>
+        </div>
+      </article>
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&q=80" alt="Película terror"/>
+        <span class="pelicula-badge">Estreno</span>
+        <span class="pelicula-nombre">La Casa Oscura</span>
+        <div class="pelicula-overlay">
+          <h3>La Casa Oscura</h3>
+          <p>Terror · 1h 42min</p>
+          <div class="stars">★★★☆☆</div>
+        </div>
+      </article>
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1435224654926-ecc9f7fa028c?w=400&q=80" alt="Película animación"/>
+        <span class="pelicula-nombre">El Gran Sueño</span>
+        <div class="pelicula-overlay">
+          <h3>El Gran Sueño</h3>
+          <p>Animación · Familiar · 1h 35min</p>
+          <div class="stars">★★★★★</div>
+        </div>
+      </article>
+      <article class="pelicula-card">
+        <img src="https://images.unsplash.com/photo-1596727362302-b8d891c42ab8?w=400&q=80" alt="Película romance"/>
+        <span class="pelicula-badge">VIP</span>
+        <span class="pelicula-nombre">Amor en París</span>
+        <div class="pelicula-overlay">
+          <h3>Amor en París</h3>
+          <p>Romance · Comedia · 1h 48min</p>
+          <div class="stars">★★★★☆</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="horarios">
+    <p class="section-label">Programación</p>
+    <h2 class="section-title">Horarios de Hoy</h2>
+    <table class="horarios-table">
+      <thead>
+        <tr>
+          <th>Película</th>
+          <th>Sala</th>
+          <th>Género</th>
+          <th>Horarios disponibles</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Eclipse Total</td>
+          <td>Sala 1 — 4K</td>
+          <td>Acción / Sci-Fi</td>
+          <td>
+            <span class="hora-pill">14:00</span>
+            <span class="hora-pill">17:30</span>
+            <span class="hora-pill">21:00</span>
+          </td>
+        </tr>
+        <tr>
+          <td>El Último Vuelo</td>
+          <td>Sala VIP</td>
+          <td>Drama / Thriller</td>
+          <td>
+            <span class="hora-pill">15:00</span>
+            <span class="hora-pill">19:00</span>
+            <span class="hora-pill">22:30</span>
+          </td>
+        </tr>
+        <tr>
+          <td>Más Allá del Horizonte</td>
+          <td>Sala 2</td>
+          <td>Aventura</td>
+          <td>
+            <span class="hora-pill">13:30</span>
+            <span class="hora-pill">16:45</span>
+            <span class="hora-pill">20:15</span>
+          </td>
+        </tr>
+        <tr>
+          <td>La Casa Oscura</td>
+          <td>Sala 3</td>
+          <td>Terror</td>
+          <td>
+            <span class="hora-pill">18:00</span>
+            <span class="hora-pill">21:30</span>
+            <span class="hora-pill">00:00</span>
+          </td>
+        </tr>
+        <tr>
+          <td>El Gran Sueño</td>
+          <td>Sala 2</td>
+          <td>Familiar</td>
+          <td>
+            <span class="hora-pill">11:00</span>
+            <span class="hora-pill">14:30</span>
+            <span class="hora-pill">17:00</span>
+          </td>
+        </tr>
+        <tr>
+          <td>Amor en París</td>
+          <td>Sala VIP</td>
+          <td>Romance</td>
+          <td>
+            <span class="hora-pill">16:00</span>
+            <span class="hora-pill">19:30</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nosotros">
+    <div class="nosotros-img-wrap">
+      <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=800&q=80" alt="Interior del cine"/>
+    </div>
+    <div class="nosotros-texto">
+      <p class="section-label">Nuestra historia</p>
+      <h2 class="section-title">Sobre<br>CineNoche</h2>
+      <p>Desde 1998, CineNoche ha sido el punto de encuentro cultural más importante de la ciudad. Con más de dos décadas de historia, nos hemos consolidado como el cine de referencia para los amantes del séptimo arte.</p>
+      <p>Contamos con 6 salas equipadas con tecnología de última generación: proyección 4K, sonido Dolby Atmos y una sala VIP exclusiva con butacas reclinables y servicio en sala.</p>
+      <div class="stats">
+        <div class="stat-item">
+          <strong>25+</strong>
+          <span>Años de historia</span>
+        </div>
+        <div class="stat-item">
+          <strong>6</strong>
+          <span>Salas</span>
+        </div>
+        <div class="stat-item">
+          <strong>500K</strong>
+          <span>Espectadores / año</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto">
+    <p class="section-label">Escríbenos</p>
+    <h2 class="section-title">Contacto &amp; Reservas</h2>
+    <div class="contacto-grid">
+      <div class="contacto-info">
+        <p>¿Tienes preguntas o deseas reservar entradas para un grupo? Contáctanos y te responderemos a la brevedad.</p>
+        <div class="info-item">
+          <span class="info-icon">📍</span>
+          <div>
+            <strong>Dirección</strong>
+            <span>Av. del Cine 420, Centro — Ciudad</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">📞</span>
+          <div>
+            <strong>Teléfono</strong>
+            <span>+1 (555) 234-5678</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">✉️</span>
+          <div>
+            <strong>Correo</strong>
+            <span>hola@cinenoche.com</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">🕐</span>
+          <div>
+            <strong>Horario de atención</strong>
+            <span>Lunes a Domingo · 10:00 – 24:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="contacto-form">
+        <input type="text" placeholder="Tu nombre completo" />
+        <input type="email" placeholder="Correo electrónico" />
+        <select>
+          <option value="" disabled selected>¿En qué podemos ayudarte?</option>
+          <option>Reserva de entradas</option>
+          <option>Eventos privados</option>
+          <option>Membresías</option>
+          <option>Información general</option>
+        </select>
+        <textarea placeholder="Tu mensaje..."></textarea>
+        <button class="btn-primary" style="align-self:flex-start;">Enviar Mensaje</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="#" class="footer-logo">Cine<span>Noche</span></a>
+    <nav>
+      <ul>
+        <li><a href="#cartelera">Cartelera</a></li>
+        <li><a href="#horarios">Horarios</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <p>© 2026 CineNoche — Todos los derechos reservados</p>
+  </footer>
+
+</body>
+</html>
